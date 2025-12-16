@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chatbot USU</title>
+  <link rel="stylesheet" href="/static/chat.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <div class="title">Asisten Mahasiswa</div>
+        <div class="subtitle">UI embedded di FastAPI</div>
+      </div>
+      <button id="btn-clear" class="ghost">Bersihkan</button>
+    </header>
+
+    <main id="chat" class="chat"></main>
+
+    <footer class="composer">
+      <textarea id="input" rows="1" placeholder="Ketik pertanyaan... (Enter kirim, Shift+Enter baris baru)"></textarea>
+      <button id="send" class="primary">Kirim</button>
+    </footer>
+  </div>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

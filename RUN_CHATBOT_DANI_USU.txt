@@ -1,0 +1,93 @@
+DANI / Chatbot Virtual Assistant USU
+Panduan Menjalankan (RUN.txt)
+
+Prasyarat
+1) Python 3.10–3.12
+2) MySQL Server (database sudah dibuat + tabel sudah terisi)
+3) Qdrant (vector database)
+4) Model LLM lokal (GGUF) + runtime (llama.cpp server)
+
+1) Buat Virtual Environment (Windows PowerShell)
+cd <FOLDER_PROJECT>
+python -m venv .venv
+.venv\Scripts\Activate
+
+2) Install Dependencies
+cd backend
+pip install -r requirements.txt
+
+Jika belum ada requirements.txt, minimal:
+pip install fastapi uvicorn python-dotenv mysql-connector-python qdrant-client requests
+
+3) Siapkan File Environment (.env)
+Buat file: backend/.env
+
+Contoh isi (sesuaikan dengan project Anda):
+# ===== MySQL =====
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASS=your_password
+DB_NAME=dani_usu
+
+# ===== Qdrant =====
+QDRANT_URL=http://127.0.0.1:6333
+QDRANT_API_KEY=
+QDRANT_COLLECTION=dokumen_chunk
+
+# ===== LLM =====
+LLM_PROVIDER=llamacpp               # atau "ollama", "openai", dll sesuai kode Anda
+LLAMA_MODEL_NAME=Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf
+LLAMA_MODEL_PATH=D:\ANGGI\models\Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf
+MAX_TOKENS=512
+TEMPERATURE=0.3
+TOP_P=0.9
+
+4) Jalankan MySQL
+Pastikan MySQL service aktif dan DB_NAME serta tabel sudah ada.
+Jika project Anda membutuhkan migrasi/seeding, jalankan script import Anda terlebih dahulu.
+
+5) Pastikan Knowledge Base Sudah Terindeks
+Jika Anda punya script indexing (contoh: index_sop_pdf_full.py / index_*.py), jalankan:
+python <nama_script_indexing>.py
+
+Catatan:
+- Untuk SOP PDF: pastikan chunk 6 komponen (Persyaratan, Prosedur, Jangka Waktu, Biaya, Produk, Pengaduan) sudah masuk ke dokumen_chunk + embedding di Qdrant.
+- Untuk data dosen/kalender akademik/FAQ: pastikan juga sudah diinsert dan/atau diembed ke koleksi yang dipakai orchestrator.
+
+6) Jalankan local LLM
+"D:\ANGGI\llama_cpp\llama-server.exe" -m "D:\ANGGI\models\Meta-Llama-3.1-8B-Instruct-Q5_K_M.gguf" --port 8080 --ctx-size 4096 --n-gpu-layers 60
+
+7) Jalankan Backend (FastAPI)
+cd backend
+uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+
+Tes:
+- Docs: http://127.0.0.1:8000/docs
+- Chat endpoint: POST http://127.0.0.1:8000/chat
+
+8) Jalankan Frontend (Opsional)
+Jika frontend Next.js:
+cd frontend
+npm install
+npm run dev
+Buka: http://localhost:3000
+
+Troubleshooting Cepat
+1) “Not enough parameters for the SQL statement”
+- Periksa jumlah placeholder (%s) dan parameter yang dikirim cursor.execute().
+
+2) Tidak dapat konek ke Qdrant
+- Pastikan container/service berjalan.
+- Pastikan QDRANT_URL benar (http://127.0.0.1:6333).
+
+3) LLM tidak jalan / lambat
+- Pastikan path model GGUF benar.
+- Jika pakai llama.cpp server, pastikan llm_client.py mengarah ke endpoint server.
+- Kurangi MAX_TOKENS / naikkan quantization bila perlu.
+
+4) Endpoint /chat mengembalikan “sources”
+- Jika ingin output tanpa sumber, hapus/disable blok printing “sources” di client/CLI, atau ubah response formatter di backend.
+
+Selesai.
+Jika Anda ingin, kirimkan nama file entrypoint backend Anda (app.py/ main.py) + struktur folder backend, saya bisa sesuaikan RUN.txt ini agar 100% match dengan project Anda.
